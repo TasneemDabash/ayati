@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" fill="none">
+ <defs>
+  <linearGradient id="arch" x1="211" y1="31" x2="211" y2="255" gradientUnits="userSpaceOnUse"><stop stop-color="#599484" stop-opacity=".66"/><stop offset="1" stop-color="#235f53" stop-opacity=".22"/></linearGradient>
+  <linearGradient id="page" x1="209" y1="123" x2="209" y2="226" gradientUnits="userSpaceOnUse"><stop stop-color="#fff5dd"/><stop offset="1" stop-color="#dfbf80"/></linearGradient>
+  <linearGradient id="wood" x1="208" y1="176" x2="229" y2="243" gradientUnits="userSpaceOnUse"><stop stop-color="#ddba76"/><stop offset="1" stop-color="#907044"/></linearGradient>
+  <pattern id="geometry" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M18 0l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM0 0l18 18L36 0M0 36l18-18 18 18" stroke="#bbd9c0" stroke-width=".55" opacity=".55"/></pattern>
+  <path id="archShape" d="M102 253V128c0-47 47-66 108-110 62 45 108 64 108 110v125z"/>
+ </defs>
+ <use href="#archShape" fill="url(#arch)" stroke="#c2d1aa" stroke-opacity=".5"/>
+ <use href="#archShape" fill="url(#geometry)" opacity=".58"/>
+ <path d="M114 247V131c0-40 42-58 96-97 54 39 96 57 96 97v116" stroke="#ded7a0" stroke-opacity=".42"/>
+ <path d="M168 202l-24 31 14 8 54-22 53 22 14-8-25-31-43 9z" fill="url(#wood)" stroke="#efca81" stroke-width="2"/>
+ <path d="M175 211l-19 22 53-16 56 17-18-23" stroke="#715d44" stroke-opacity=".6"/>
+ <path d="M115 137l-12 52c39-4 74 6 107 29 34-23 68-33 107-29l-12-52z" fill="#b6884f" stroke="#f3d896" stroke-width="2"/>
+ <path d="M120 128c36-4 63 4 90 26 28-22 55-30 90-26l13 52c-39-4-72 7-103 30-30-23-63-34-102-30z" fill="url(#page)" stroke="#f7dfaa" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M210 154v56M125 140c24-2 47 6 69 17m-72-6c24-1 47 6 68 18m-70-7c26 0 49 8 71 21m102-43c-24-2-47 6-69 17m72-6c-24-1-47 6-68 18m70-7c-26 0-49 8-71 21" stroke="#ae8d53" stroke-opacity=".76" stroke-linecap="round"/>
+ <path d="M210 72l4 11 11 4-11 4-4 11-4-11-11-4 11-4zm-124 29l3 7 7 3-7 3-3 7-3-7-7-3 7-3zm253 43l4 9 9 4-9 4-4 9-4-9-9-4 9-4zM67 174l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm275-89l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2d490"/>
+ <circle cx="59" cy="131" r="2" fill="#c6ac72"/><circle cx="366" cy="125" r="2" fill="#c6ac72"/><circle cx="144" cy="81" r="2" fill="#c6ac72"/><circle cx="280" cy="85" r="2" fill="#c6ac72"/>
+</svg>

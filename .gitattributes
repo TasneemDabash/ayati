@@ -1,0 +1,2 @@
+# Preserve the exact official bytes and checksums on every working platform.
+public/data/*.xml -text -diff
