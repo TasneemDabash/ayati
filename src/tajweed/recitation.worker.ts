@@ -2,18 +2,32 @@ import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 import wasmModule from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import wasmBinary from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { whisperFeatures } from './features';
-import { decodeTokens, type AudioRequest, type AudioResponse } from './recognition';
+import { decodeTokens, type AudioMessage, type AudioRequest, type AudioResponse } from './recognition';
+
+async function getAsset(url: URL) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(150_000) });
+  if (!response.ok) throw Error('Tajweed resource unavailable');
+  return response.arrayBuffer();
+}
 
 async function analyze({ pcm, assetBase }: AudioRequest): Promise<AudioResponse> {
   let energy = 0;
   for (const sample of pcm) energy += sample * sample;
   if (!pcm.length || Math.sqrt(energy / pcm.length) < 0.002) return { issue: 'silent' };
+  const loading: AudioMessage = { phase: 'loading' };
+  self.postMessage(loading);
+  const [model, wasm] = await Promise.all([
+    getAsset(new URL('hisnlabs-v2-int8.onnx', assetBase)),
+    getAsset(new URL(wasmBinary, self.location.href)),
+  ]);
   env.wasm.numThreads = 1;
+  env.wasm.wasmBinary = wasm;
   env.wasm.wasmPaths = {
     mjs: new URL(wasmModule, self.location.href).href,
-    wasm: new URL(wasmBinary, self.location.href).href,
   };
-  const session = await InferenceSession.create(new URL('hisnlabs-v2-int8.onnx', assetBase).href, { executionProviders: ['wasm'] });
+  const analyzing: AudioMessage = { phase: 'analyzing' };
+  self.postMessage(analyzing);
+  const session = await InferenceSession.create(model, { executionProviders: ['wasm'] });
   try {
     const { features, frames, duration } = whisperFeatures(pcm);
     const result = await session.run({

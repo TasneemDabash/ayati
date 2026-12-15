@@ -9,6 +9,7 @@ const symbols = ['',
 export type Token = { symbol: string; confidence: number; at: number };
 export type AudioRequest = { pcm: Float32Array; assetBase: string };
 export type AudioResponse = { tokens: Token[] } | { issue: 'unavailable' | 'silent' };
+export type AudioMessage = AudioResponse | { phase: 'loading' | 'analyzing' };
 
 export function decodeTokens(logProbabilities: Float32Array, frames: number, columns: number, duration: number): Token[] {
   if (columns !== symbols.length || logProbabilities.length !== frames * columns) throw Error('Unsupported output shape');

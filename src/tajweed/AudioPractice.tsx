@@ -7,7 +7,7 @@ import { QuranText } from '../pages/Reader';
 import { assess, type Finding } from './assessment';
 import { sampleRate } from './features';
 import { practice, practiceRef, practiceStart } from './practice';
-import type { AudioRequest, AudioResponse } from './recognition';
+import type { AudioMessage, AudioRequest, AudioResponse } from './recognition';
 import { ruleName } from './rules';
 import { maxRecordingSeconds, readPcm16 } from './wav';
 function feedback(finding: Finding) {
@@ -53,6 +53,7 @@ export default function AudioPractice({ showPlayer, onListen }: { showPlayer: bo
   const [findings, setFindings] = useState<Finding[]>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<'reading' | 'loading' | 'analyzing'>('reading');
   const [nativePreview, setNativePreview] = useState(true);
   const [previewing, setPreviewing] = useState(false);
   const operation = useRef(0);
@@ -131,6 +132,7 @@ export default function AudioPractice({ showPlayer, onListen }: { showPlayer: bo
     pausePreview();
     const current = ++operation.current;
     setBusy(true);
+    setPhase('reading');
     setFindings(undefined);
     setMessage('');
     try {
@@ -146,7 +148,11 @@ export default function AudioPractice({ showPlayer, onListen }: { showPlayer: bo
         else setMessage(response.issue === 'silent' ? 'الصوت منخفض جدًا. جرّب تسجيلًا أوضح.' :
           'تعذّر تشغيل الفحص على هذا الجهاز. تحقّق من الاتصال في أول استخدام ثم حاول مجددًا.');
       };
-      local.onmessage = (message: MessageEvent<AudioResponse>) => finish(message.data);
+      local.onmessage = ({ data }: MessageEvent<AudioMessage>) => {
+        if (current !== operation.current) return;
+        if ('phase' in data) setPhase(data.phase);
+        else finish(data);
+      };
       local.onerror = () => finish({ issue: 'unavailable' });
       const assetBase = new URL(asset('tajweed-audio/'), document.baseURI).href;
       const request: AudioRequest = { pcm, assetBase };
@@ -214,7 +220,11 @@ export default function AudioPractice({ showPlayer, onListen }: { showPlayer: bo
         {busy && <button className="button secondary" type="button" onClick={() => { cancel(); setBusy(false); }}><X size={17} aria-hidden="true" /> إلغاء الفحص</button>}
       </div>
     </form>
-    <p role="status">{busy ? 'جارٍ تحليل التسجيل على جهازك…' : message}</p>
+    <p role="status">{busy ? {
+      reading: 'جارٍ قراءة الملف الصوتي…',
+      loading: 'جارٍ تنزيل أدوات الفحص على جهازك…',
+      analyzing: 'جارٍ تحليل التسجيل على جهازك…',
+    }[phase] : message}</p>
     {findings && <section className="tajweed-findings" aria-label="نتيجة الفحص" aria-live="polite">
       <h3>ملاحظات على المقطع</h3>
       {findings.map(finding => <div className="inset tajweed-finding" key={finding.rule}>
