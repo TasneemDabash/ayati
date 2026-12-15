@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, ChartNoAxesColumnIncreasing, ChevronDown, Gamepad2, House, Menu, Moon, RotateCcw, Settings as Gear, Star, Sun, UserRound } from 'lucide-react';
+import { AudioLines, BookOpen, Bookmark, ChartNoAxesColumnIncreasing, ChevronDown, Gamepad2, House, Menu, Moon, RotateCcw, Settings as Gear, Star, Sun, UserRound } from 'lucide-react';
 import { Component, lazy, Suspense, useLayoutEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
@@ -14,6 +14,7 @@ const Library = lazy(() => import('./pages/Library'));
 const Reader = lazy(() => import('./pages/Reader'));
 const Memorize = lazy(() => import('./pages/Memorize'));
 const RecordMemorization = lazy(() => import('./pages/RecordMemorization'));
+const Tajweed = lazy(() => import('./pages/Tajweed'));
 const Games = lazy(() => import('./pages/Games'));
 const Progress = lazy(() => import('./pages/Learning').then(module => ({ default: module.Progress })));
 const Review = lazy(() => import('./pages/Learning').then(module => ({ default: module.Review })));
@@ -26,6 +27,7 @@ const navigation = [
   { to: '/', title: 'الرئيسية', icon: House },
   { to: '/library', title: 'السور', icon: BookOpen, match: '/read' },
   { to: '/memorize', title: 'الحفظ', icon: Bookmark },
+  { to: '/tajweed', title: 'التجويد', icon: AudioLines },
   { to: '/games', title: 'الألعاب', icon: Gamepad2 },
   { to: '/review', title: 'المراجعة', icon: RotateCcw },
   { to: '/progress', title: 'تقدّمي', icon: ChartNoAxesColumnIncreasing },
@@ -41,7 +43,7 @@ function Brand() {
 }
 function Navigation({ mobile = false, full = false }: { mobile?: boolean; full?: boolean }) {
   const location = useLocation();
-  const items = mobile && !full ? navigation.slice(0, 5) : navigation;
+  const items = mobile && !full ? navigation.slice(0, 6) : navigation;
   return <nav className={mobile && !full ? 'bottom-nav' : 'main-nav'} aria-label={mobile ? 'التنقّل على الجوال' : 'التنقّل الرئيسي'}>
     {items.map(item => <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) =>
       isActive || ('match' in item && location.pathname.startsWith(item.match)) ? 'active' : ''}>
@@ -96,6 +98,7 @@ function Layout() {
             <Route path="/read/:id" element={<Reader />} />
             <Route path="/memorize/record" element={<RecordMemorization />} />
             <Route path="/memorize/:id?" element={<Memorize />} />
+            <Route path="/tajweed" element={<Tajweed />} />
             <Route path="/games/:id?" element={<Games />} />
             <Route path="/review" element={<Review />} />
             <Route path="/progress" element={<Progress />} />

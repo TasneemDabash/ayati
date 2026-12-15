@@ -29,6 +29,14 @@ The Quran files in `public/data/` are unmodified Tanzil downloads. The build che
 
 Learner profiles are stored locally in the current browser under a versioned schema. Export a JSON backup before clearing browser data. Import creates a separate local profile. Memorization is self-reported. Quiz answers, points, and review schedules are derived from activities recorded in this browser. The application never requests the microphone.
 
+## Optional Tajweed practice
+
+Open Tajweed from the navigation or from the reader. The lesson marks Hafs rules using the existing unmodified verse. Optional audio practice checks specific cues for ikhfa and ghunnah using a short excerpt of Al-Ma'idah 5:109. The model and WASM runtime load after an explicit analysis request. The selected audio and results stay in the page's memory.
+
+The phonetic reference was verified against Quran Transcript and the pinned HisnLabs rule engine. A local check used the 159 human-annotated [QDAT benchmark](https://huggingface.co/datasets/obadx/qdat_bench) examples for this excerpt. The conservative audio checks flagged 7 of the 94 missing-ikhfa examples and 9 of the 41 short-ghunnah examples. Neither check flagged an example labeled correct for that rule in this benchmark. These figures apply to this excerpt and dataset. The upstream model also uses the benchmark for evaluation. Other responses offer replay at a located point or report uncertainty.
+
+Set `AYATI_TAJWEED_WAV` to a permitted local recording of the exercise to run the real browser inference check. Set `AYATI_TAJWEED_EXPECT` to text expected in the feedback to verify a specific notice. See [the third-party notices](THIRD_PARTY_NOTICES.md).
+
 ## Source layout
 
 - `src/quran.ts`: lossless Quran source parser, lookup and comparison.

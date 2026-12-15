@@ -6,6 +6,11 @@ import { dayKey, difficulties, finishGame, games, markStudy, newProfile, recordM
 import { importBackup, readState, validateProfile } from '../src/storage';
 import { streamUrl } from '../src/audio';
 import { certificateOptions } from '../src/awards';
+import { assess } from '../src/tajweed/assessment';
+import { whisperFeatures } from '../src/tajweed/features';
+import { practice, practiceRef, practiceStart } from '../src/tajweed/practice';
+import { positions } from '../src/tajweed/rules';
+import { readPcm16 } from '../src/tajweed/wav';
 
 const read = (file: string) => readFileSync(new URL(`../public/data/${file}`, import.meta.url), 'utf8');
 const raw = read('quran-uthmani.xml');
@@ -212,5 +217,72 @@ describe('learning history and backup validation', () => {
       id: 'surah-112', title: `إتمام حفظ سورة ${surah.name}`, date: '2026-12-15', self: true,
     });
     expect(num(112)).toBe('١١٢');
+  });
+});
+
+describe('Hafs Tajweed practice', () => {
+  it('locates noon and meem rules in the unchanged Tanzil text', () => {
+    const verse = quran.byRef.get('105:4')!;
+    const rules = positions(verse);
+    expect(rules.map(item => item.rule)).toEqual(expect.arrayContaining(['ikhfa-shafawi', 'ikhfa-haqiqi', 'idgham-bighunnah']));
+    for (const item of rules) {
+      const word = verse.words[item.index];
+      expect(verse.text.slice(word.start, word.end)).toBe(word.text);
+      expect(item.offset).toBeGreaterThanOrEqual(word.start);
+      expect(item.offset).toBeLessThan(word.end);
+    }
+    const current = quran.byRef.get(practiceRef)!;
+    for (const site of practice.sites) {
+      expect(site.word).toBeGreaterThanOrEqual(practiceStart);
+      expect(positions(current)).toEqual(expect.arrayContaining([expect.objectContaining({ index: site.word, rule: site.rule })]));
+    }
+  });
+
+  it('covers every source ayah with valid rule positions', () => {
+    for (const ayah of quran.verses) {
+      const found = positions(ayah);
+      if (found.some(item => !ayah.words[item.index])) throw Error(`Invalid rule position at ${ayah.ref}`);
+    }
+  });
+
+  it('abstains on ambiguous or wrong recordings and flags a clear noon substitution', () => {
+    const tokens = (script: string, confidence: number) => [...script].map((symbol, i) => ({ symbol, confidence, at: i / 10 }));
+    expect(assess(practice, tokens(practice.script, 0.98)).every(finding => finding.result === 'located')).toBe(true);
+    const substitution = practice.script.replace('ںںں', 'نن');
+    expect(assess(practice, tokens(substitution, 0.98)).find(finding => finding.rule === 'ikhfa-haqiqi')?.result).toBe('review');
+    const shortened = practice.script.replace('نننن', 'ننن');
+    expect(assess(practice, tokens(shortened, 0.98)).find(finding => finding.rule === 'ghunnah-mushaddadah')?.result).toBe('review');
+    expect(assess(practice, tokens(shortened, 0.75)).find(finding => finding.rule === 'ghunnah-mushaddadah')?.result).toBe('unclear');
+    expect(assess(practice, tokens(practice.script, 0.3)).every(finding => finding.result === 'unclear')).toBe(true);
+    expect(assess(practice, tokens(practice.script.slice(35), 0.99)).every(finding => finding.result === 'unclear')).toBe(true);
+  });
+
+  it('produces the 80-band log-mel shape expected by the pinned model', () => {
+    const { features, frames } = whisperFeatures(new Float32Array(16_000));
+    expect(frames).toBe(180);
+    expect(features).toHaveLength(80 * frames);
+    expect(features.every(value => value === -1.5)).toBe(true);
+  });
+
+  it('decodes local stereo PCM WAV and rejects a truncated chunk', () => {
+    const frames = 8_000;
+    const wave = Buffer.alloc(44 + frames * 4);
+    wave.write('RIFF', 0);
+    wave.writeUInt32LE(wave.length - 8, 4);
+    wave.write('WAVEfmt ', 8);
+    wave.writeUInt32LE(16, 16);
+    wave.writeUInt16LE(1, 20);
+    wave.writeUInt16LE(2, 22);
+    wave.writeUInt32LE(8_000, 24);
+    wave.writeUInt32LE(32_000, 28);
+    wave.writeUInt16LE(4, 32);
+    wave.writeUInt16LE(16, 34);
+    wave.write('data', 36);
+    wave.writeUInt32LE(frames * 4, 40);
+    wave.writeInt16LE(16_384, 44);
+    const bytes = new Uint8Array(wave).buffer;
+    expect(readPcm16(bytes)?.rate).toBe(8_000);
+    expect(readPcm16(bytes)?.samples[0]).toBe(0.25);
+    expect(readPcm16(bytes.slice(0, bytes.byteLength - 1))).toBeUndefined();
   });
 });

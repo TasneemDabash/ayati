@@ -13,3 +13,10 @@ for (const [filename, expected] of Object.entries(files)) {
   }
 }
 console.log('Official Tanzil source checksums verified.');
+
+const model = readFileSync(new URL('../public/tajweed-audio/hisnlabs-v2-int8.onnx', import.meta.url));
+const modelHash = createHash('sha256').update(model).digest('hex');
+if (modelHash !== '79cca1a2fc7ef81e325a3071a5f26cfec69203ef2c63177549065cdc1022c373') {
+  throw Error('Tajweed model checksum mismatch');
+}
+console.log('Pinned HisnLabs Tajweed model checksum verified.');

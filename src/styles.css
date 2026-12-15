@@ -381,7 +381,7 @@ dialog p { margin-block: 12px; }
   .mobile-menu summary::-webkit-details-marker { display: none; }
   .mobile-menu .main-nav { position: absolute; inset-inline-end: 0; top: 49px; min-width: 176px; z-index: 8; padding: 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); }
   .mobile-menu .main-nav .active { background: var(--green-light); color: var(--green); }
-  .bottom-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; bottom: 0; inset-inline: 0; padding: 5px 6px max(5px, env(safe-area-inset-bottom)); background: var(--surface); z-index: 6; border-top: 1px solid var(--line); }
+  .bottom-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; bottom: 0; inset-inline: 0; padding: 5px 6px max(5px, env(safe-area-inset-bottom)); background: var(--surface); z-index: 6; border-top: 1px solid var(--line); }
   .bottom-nav a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 49px; padding: 2px; font-size: .74rem; font-weight: 750; line-height: 1.36; border-radius: 9px; color: var(--muted); }
   .bottom-nav a.active { color: var(--green); background: var(--green-light); }
   .footer { padding-block-end: 82px; }
@@ -467,3 +467,32 @@ dialog p { margin-block: 12px; }
 .record-submit { display: grid; gap: 9px; margin-block-start: 13px; }
 .record-selection { max-height: 140px; overflow: auto; padding: 4px; }
 .record-form .success-text:empty { display: none; }
+
+.tajweed-lesson, .tajweed-practice { max-width: 900px; }
+.tajweed-verse {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 16px;
+  white-space: pre-wrap;
+}
+.tajweed-mark { color: var(--green); text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .3em; }
+.tajweed-context { margin-block: 9px; color: var(--muted); }
+.tajweed-group { margin-block-start: 16px; }
+.tajweed-group h2 { font-size: 1.08rem; }
+.tajweed-group li p { color: var(--muted); font-size: .88rem; }
+.tajweed-rule { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.tajweed-rule .quran, .tajweed-finding .quran { font-size: min(var(--quran-size), 27px); }
+.tajweed-practice { margin-block-start: 14px; }
+.tajweed-practice summary { font-weight: 850; color: var(--green); font-size: 1.09rem; }
+.tajweed-practice summary svg, .tajweed-note svg { margin-inline: 4px 6px; }
+.tajweed-practice > p, .tajweed-practice > .inset, .tajweed-practice > form, .tajweed-practice > .actions { margin-block: 10px; }
+.tajweed-practice [role="status"]:empty { display: none; }
+.tajweed-findings { display: grid; gap: 7px; margin-block: 12px; }
+.tajweed-finding { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 12px; }
+.tajweed-finding strong { margin-inline-end: 8px; }
+.tajweed-note { color: var(--muted); font-size: .85rem; }
+.local-recitation { width: 100%; max-width: 520px; }
+.tajweed-file { cursor: pointer; }
+.tajweed-file:focus-within { outline: 3px solid var(--ring); outline-offset: 3px; }
+.tajweed-filename { max-width: 100%; overflow-wrap: anywhere; color: var(--muted); font-size: .85rem; }

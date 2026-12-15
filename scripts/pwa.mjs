@@ -5,9 +5,9 @@ import path from 'node:path';
 const root = 'dist';
 const index = path.join(root, 'index.html');
 const policy = [
-  "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'", "script-src 'self'",
+  "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'none'", "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'", "font-src 'self'", "img-src 'self' data:", "connect-src 'self'",
-  "worker-src 'self'", "media-src 'self' https://verses.quran.foundation https://everyayah.com",
+  "worker-src 'self'", "media-src 'self' blob: https://verses.quran.foundation https://everyayah.com",
 ].join('; ');
 const html = await readFile(index, 'utf8');
 await writeFile(index, html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n    <meta http-equiv="Content-Security-Policy" content="' + policy + '">'));
@@ -19,7 +19,11 @@ async function collect(directory) {
   }))).flat();
 }
 
-const files = (await collect(root)).filter(file => !file.endsWith('/sw.js') && !file.endsWith('.map')).sort();
+const files = (await collect(root)).filter(file => {
+  const name = path.basename(file);
+  return name !== 'sw.js' && !name.endsWith('.map') && !name.startsWith('recitation.worker-') && !name.startsWith('ort-wasm-') &&
+    !file.startsWith(path.join(root, 'tajweed-audio') + path.sep);
+}).sort();
 const hash = createHash('sha256');
 for (const file of files) {
   hash.update(file);

@@ -210,7 +210,7 @@ test('layout and WCAG A/AA automated scan of core pages', async ({ page }) => {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   }
-  for (const url of ['/', '/games', '/read/112', '/memorize/record', '/settings']) {
+  for (const url of ['/', '/games', '/read/112', '/memorize/record', '/tajweed', '/settings']) {
     await openRoute(page, url);
     await page.locator('main h1').waitFor();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -298,4 +298,34 @@ test('records independently memorized surahs and selected ayahs together on mobi
   await page.getByRole('combobox', { name: 'السورة', exact: true }).selectOption('114');
   await expect(page.getByRole('checkbox', { name: /^الآية ٢ / })).toBeDisabled();
   await expect(page.getByRole('checkbox', { name: /^الآية ٤ / })).toBeEnabled();
+});
+
+test('Tajweed is easy to find and only processes selected audio on request', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const heavyRequests: string[] = [];
+  page.on('request', request => {
+    if (/\.onnx$|\.wasm$/.test(request.url())) heavyRequests.push(request.url());
+  });
+  await home(page);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.getByRole('navigation', { name: 'التنقّل على الجوال' }).getByRole('link', { name: 'التجويد' }).click();
+  await expect(page.getByRole('heading', { name: 'التجويد', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'النون الساكنة والتنوين' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'افحص التسجيل' })).toBeHidden();
+  await page.getByRole('button', { name: 'فحص تسجيل', exact: true }).click();
+  const submit = page.getByRole('button', { name: 'افحص التسجيل', exact: true });
+  await expect(submit).toBeDisabled();
+  await page.locator('input[type=file]').setInputFiles({ name: 'quiet.wav', mimeType: 'audio/wav', buffer: audioFixture() });
+  await expect(page.getByText('جارٍ تحليل التسجيل على جهازك…')).toBeHidden();
+  expect(heavyRequests).toEqual([]);
+  await submit.click();
+  await expect(page.getByText('الصوت منخفض جدًا. جرّب تسجيلًا أوضح.')).toBeVisible();
+  expect(heavyRequests).toEqual([]);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await openRoute(page, '/read/105?ayah=4');
+  await page.getByRole('link', { name: 'أحكام التجويد', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'السورة', exact: true })).toHaveValue('105');
+  await expect(page.getByRole('combobox', { name: 'الآية', exact: true })).toHaveValue('4');
+  await expect(page.getByRole('heading', { name: 'الميم الساكنة', exact: true })).toBeVisible();
 });

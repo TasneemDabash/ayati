@@ -1,4 +1,4 @@
-import { Bookmark, BookOpen, ChevronLeft, ChevronRight, Gamepad2, Heart, Maximize, Minimize, Play, Repeat, Volume2 } from 'lucide-react';
+import { AudioLines, Bookmark, BookOpen, ChevronLeft, ChevronRight, Gamepad2, Heart, Maximize, Minimize, Play, Repeat, Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AudioBar, useAudio } from '../audio';
@@ -78,6 +78,7 @@ function Reading({ surah }: { surah: Surah }) {
         <button className="button secondary" onClick={() => playFrom(0, false, true)}><Repeat size={17} /> تكرار السورة</button>
         {saved > 1 && <button className="button secondary" onClick={() => go(saved)}><Bookmark size={17} /> أكمل من الآية {num(saved)}</button>}
         <Link className="button quiet" to={`/memorize/${surah.id}?ayah=${current}`}><BookOpen size={17} /> ابدأ الحفظ</Link>
+        <Link className="button quiet" to={`/tajweed?surah=${surah.id}&ayah=${current}`}><AudioLines size={17} /> أحكام التجويد</Link>
         <Link className="button quiet" to={`/games/choice?surah=${surah.id}`}><Gamepad2 size={17} /> العب بهذه السورة</Link>
       </div>
       <div className="inline-settings">
