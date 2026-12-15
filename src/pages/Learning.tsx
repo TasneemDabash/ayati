@@ -1,7 +1,8 @@
-import { Bookmark, BookOpen, CalendarDays, Check, ChevronLeft, CircleAlert, Flame, GraduationCap, Medal, Printer, Sparkles, Star, Target } from 'lucide-react';
+import { Bookmark, BookOpen, CalendarDays, Check, ChevronLeft, CircleAlert, Download, Flame, GraduationCap, Medal, Printer, Sparkles, Star, Target } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context';
+import { downloadCertificate } from '../certificate';
 import { certificateOptions, milestones } from '../awards';
 import { dayKey, difficulties, games, markStudy, percent, revisionQueue, shiftDay, stats } from '../progress';
 import { num, type Ayah } from '../quran';
@@ -119,10 +120,12 @@ export function Achievements() {
   const [juz, setJuz] = useState(30);
   const [group, setGroup] = useState<number[]>([]);
   const [name, setName] = useState(profile.name);
+  const [imageStatus, setImageStatus] = useState('');
   const summary = stats(profile, quran);
   const awards = milestones(profile, quran);
   const records = certificateOptions(profile, quran, group, juz);
   const certificate = records.find(item => item.id === selected) ?? records[0];
+  const detail = certificate?.self ? 'يستند هذا الإنجاز إلى سجلّ الحفظ الشخصي في آياتي.' : 'يستند هذا الإنجاز إلى النشاط المسجّل في آياتي.';
   const reference = certificate ? `AY-${profile.id.slice(0, 8)}-${certificate.date.replaceAll('-', '')}-${certificate.id}` : '';
   return <>
     <Title title="إنجازاتي" desc="احتفل بتقدّمك في القراءة والحفظ والمراجعة." />
@@ -145,13 +148,20 @@ export function Achievements() {
           <label>الإنجاز<select value={certificate?.id ?? ''} onChange={event => setSelected(event.target.value)}>{records.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
           <label>جزء الشهادة<select value={juz} onChange={event => setJuz(+event.target.value)}>{quran.juzStarts.map((key, i) => <option key={key} value={i + 1}>{num(i + 1)}</option>)}</select></label>
           <button className="button primary" disabled={!name.trim()} onClick={() => window.print()}><Printer size={18} /> طباعة أو حفظ PDF</button>
+          <button className="button secondary" disabled={!name.trim() || !certificate} onClick={() => {
+            if (!certificate) return;
+            setImageStatus('');
+            void downloadCertificate({ name: name.trim(), title: certificate.title, detail, date: formatDay(certificate.date), reference })
+              .catch(() => setImageStatus('تعذّر تنزيل الصورة. يمكنك حفظ الشهادة بصيغة PDF.'));
+          }}><Download size={17} /> تنزيل صورة الشهادة</button>
         </div>
+        {imageStatus && <p role="status">{imageStatus}</p>}
         {summary.completed.length >= 2 && <fieldset><legend>سور الشهادة الجماعية</legend><div className="actions">{summary.completed.map(surah => <label className="check-label" key={surah.id}><input type="checkbox" checked={group.includes(surah.id)}
           onChange={() => setGroup(group.includes(surah.id) ? group.filter(id => id !== surah.id) : [...group, surah.id])} />{surah.name}</label>)}</div></fieldset>}
         {certificate && <article className="certificate" aria-label="معاينة الشهادة">
           <GraduationCap size={49} aria-hidden="true" /><p>آياتي · AYATI</p><h2>شهادة إنجاز تعليمي</h2>
           <p>تُمنح إلى</p><h3>{name.trim() || 'اسم المتعلّم'}</h3><strong>{certificate.title}</strong>
-          <p>{certificate.self ? 'يستند هذا الإنجاز إلى سجلّ الحفظ الشخصي في آياتي.' : 'يستند هذا الإنجاز إلى النشاط المسجّل في آياتي.'}</p>
+          <p>{detail}</p>
           <p>شهادة تعليمية محلية دون اعتماد رسمي.</p><time dateTime={certificate.date}>{formatDay(certificate.date)}</time><small dir="ltr">{reference}</small>
         </article>}
       </section>}

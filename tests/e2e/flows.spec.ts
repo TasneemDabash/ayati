@@ -129,6 +129,11 @@ test('local profile, Al-Ikhlas, repetition, games, certificate, backup and theme
   await expect(page.locator('.certificate h3')).toHaveText('ليلى');
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+  const waitForCertificate = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'تنزيل صورة الشهادة' }).click();
+  const png = await waitForCertificate;
+  expect(png.suggestedFilename()).toBe('ayati-certificate.png');
+  expect(readFileSync((await png.path())!).subarray(1, 4).toString()).toBe('PNG');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
