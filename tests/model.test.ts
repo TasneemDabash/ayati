@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseQuran, ref, matchWords, normalize, num, searchKey, type Ref } from '../src/quran';
 import { generate, labelText, makeSession, orderCorrect, scopeVerses } from '../src/questions';
-import { dayKey, difficulties, finishGame, games, markStudy, newProfile, revisionQueue, shiftDay, stats, streaks, KEY } from '../src/progress';
+import { dayKey, difficulties, finishGame, games, markStudy, newProfile, recordMemorization, revisionQueue, shiftDay, stats, streaks, KEY } from '../src/progress';
 import { importBackup, readState, validateProfile } from '../src/storage';
 import { streamUrl } from '../src/audio';
 import { certificateOptions } from '../src/awards';
@@ -131,6 +131,31 @@ describe('question generation over 114 surahs, 8 games and 3 difficulty levels',
 });
 
 describe('learning history and backup validation', () => {
+  it('records a mixed selection as completed memorization exactly once', () => {
+    const profile = newProfile();
+    const today = dayKey();
+    const yesterday = shiftDay(today, -1);
+    markStudy(profile, quran, '112:1', 'memorize', yesterday);
+    const due = shiftDay(today, 14);
+    profile.verses['112:1'].due = due;
+    const selection: Ref[] = [
+      ...quran.surahs.slice(111, 113).flatMap(surah => surah.verses.map(ayah => ayah.ref)),
+      '114:2', '114:2', '114:9',
+    ];
+    recordMemorization(profile, quran, selection, today);
+    recordMemorization(profile, quran, selection, today);
+
+    const summary = stats(profile, quran);
+    expect(summary.learned).toBe(10);
+    expect(summary.today).toBe(9);
+    expect(summary.completed.map(surah => surah.id)).toEqual([112, 113]);
+    expect(summary.points).toBe(230);
+    expect(revisionQueue(profile, quran, today)).toHaveLength(9);
+    expect(profile.events).toHaveLength(10);
+    expect(profile.verses['112:1']).toMatchObject({ memorized: yesterday, due });
+    expect(validateProfile(profile, quran)).toBe(true);
+  });
+
   it('awards study and session points only once and separates quiz performance', () => {
     const profile = newProfile('A');
     markStudy(profile, quran, '112:1', 'memorize', '2026-12-15');

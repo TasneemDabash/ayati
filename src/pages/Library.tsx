@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, Heart, LibraryBig, Search } from 'lucide-react';
+import { BookOpen, Bookmark, BookmarkCheck, Heart, LibraryBig, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context';
@@ -31,7 +31,9 @@ export default function Library() {
   if (sort === 'recent') rows.sort((a, b) => (profile.recent[b.id] ?? '').localeCompare(profile.recent[a.id] ?? '') || a.id - b.id);
 
   return <>
-    <Title title="مكتبة السور" desc="تصفّح سور القرآن الكريم واختر ما تودّ قراءته أو حفظه." />
+    <Title title="مكتبة السور" desc="تصفّح سور القرآن الكريم واختر ما تودّ قراءته أو حفظه.">
+      <Link className="button secondary" to="/memorize/record"><BookmarkCheck size={18} aria-hidden="true" /> تسجيل الحفظ</Link>
+    </Title>
     <section className="library-banner panel">
       <span className="tile-icon mint"><LibraryBig size={25} aria-hidden="true" /></span>
       <div><h2>جزء عمّ</h2><p>السور من النبأ إلى الناس.</p></div>

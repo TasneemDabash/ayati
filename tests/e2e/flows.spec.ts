@@ -210,7 +210,7 @@ test('layout and WCAG A/AA automated scan of core pages', async ({ page }) => {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   }
-  for (const url of ['/', '/games', '/read/112', '/settings']) {
+  for (const url of ['/', '/games', '/read/112', '/memorize/record', '/settings']) {
     await openRoute(page, url);
     await page.locator('main h1').waitFor();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -255,4 +255,47 @@ test('imports a backup into its own profile and confirms destructive changes', a
   await page.getByRole('button', { name: 'تأكيد', exact: true }).click();
   await openRoute(page, '/read/112');
   await expect(page.getByRole('button', { name: 'إشارة الآية ١', exact: true })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('records independently memorized surahs and selected ayahs together on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await home(page);
+  await openRoute(page, '/memorize/112');
+  await page.getByRole('link', { name: 'تسجيل الحفظ' }).click();
+  await expect(page.getByRole('heading', { name: 'تسجيل الحفظ' })).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'ابحث عن سورة' });
+  await search.fill('١١٢');
+  const ikhlas = page.getByRole('checkbox', { name: /^الإخلاص/ });
+  await ikhlas.focus();
+  await ikhlas.press('Space');
+  await expect(ikhlas).toBeChecked();
+  await search.fill('الفلق');
+  await page.getByRole('checkbox', { name: /^الفلق/ }).check();
+
+  await page.getByRole('button', { name: 'آيات محدّدة' }).click();
+  await page.getByRole('combobox', { name: 'السورة', exact: true }).selectOption('114');
+  await page.getByRole('combobox', { name: 'من الآية' }).selectOption('2');
+  await page.getByRole('combobox', { name: 'إلى الآية' }).selectOption('3');
+  await page.getByRole('button', { name: 'حدّد النطاق', exact: true }).click();
+  await page.getByRole('checkbox', { name: /^الآية ٥ / }).check();
+  await expect(page.getByText('عدد الآيات المحدّدة: ١٢')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'سجّل الحفظ', exact: true }).click();
+  await expect(page.getByText('تم تسجيل الحفظ. عدد الآيات المضافة: ١٢.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'سجّل الحفظ', exact: true })).toBeDisabled();
+
+  await openRoute(page, '/');
+  await expect(page.getByText('١٢ من ٣ آيات')).toBeVisible();
+  await openRoute(page, '/library');
+  await page.getByRole('combobox', { name: 'الحالة' }).selectOption('completed');
+  await expect(page.getByRole('heading', { name: 'الإخلاص', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الفلق', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الناس', exact: true })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'تسجيل الحفظ' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'آيات محدّدة' }).click();
+  await page.getByRole('combobox', { name: 'السورة', exact: true }).selectOption('114');
+  await expect(page.getByRole('checkbox', { name: /^الآية ٢ / })).toBeDisabled();
+  await expect(page.getByRole('checkbox', { name: /^الآية ٤ / })).toBeEnabled();
 });

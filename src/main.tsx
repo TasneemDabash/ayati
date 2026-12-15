@@ -13,6 +13,7 @@ import './styles.css';
 const Library = lazy(() => import('./pages/Library'));
 const Reader = lazy(() => import('./pages/Reader'));
 const Memorize = lazy(() => import('./pages/Memorize'));
+const RecordMemorization = lazy(() => import('./pages/RecordMemorization'));
 const Games = lazy(() => import('./pages/Games'));
 const Progress = lazy(() => import('./pages/Learning').then(module => ({ default: module.Progress })));
 const Review = lazy(() => import('./pages/Learning').then(module => ({ default: module.Review })));
@@ -93,6 +94,7 @@ function Layout() {
             <Route path="/" element={<Home />} />
             <Route path="/library" element={<Library />} />
             <Route path="/read/:id" element={<Reader />} />
+            <Route path="/memorize/record" element={<RecordMemorization />} />
             <Route path="/memorize/:id?" element={<Memorize />} />
             <Route path="/games/:id?" element={<Games />} />
             <Route path="/review" element={<Review />} />

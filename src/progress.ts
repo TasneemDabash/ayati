@@ -66,16 +66,51 @@ export function streaks(days: readonly string[], today = dayKey()) {
 }
 
 const award = (profile: Profile, key: string, points: number) => { profile.rewards[key] ??= points; };
-function activity(profile: Profile, key: Ref, kind: Event['kind'], day: string) {
+function activity(profile: Profile, key: Ref, kind: Event['kind'], day: string, logged?: ReadonlySet<Ref>) {
   const previous = profile.verses[key] ??= {};
-  if (!profile.events.some(event => event.day === day && event.ref === key && event.kind === kind)) {
+  const exists = logged ? logged.has(key) : profile.events.some(event => event.day === day && event.ref === key && event.kind === kind);
+  if (!exists) {
     profile.events.push({ day, ref: key, kind });
   }
   profile.last = key;
   profile.recent[key.split(':')[0]] = new Date().toISOString();
   return previous;
 }
+export function recordMemorization(profile: Profile, quran: Quran, keys: readonly Ref[], day = dayKey()) {
+  const logged = new Set(profile.events.filter(event => event.day === day && event.kind === 'memorize').map(event => event.ref));
+  const chapters = new Set<number>();
+  for (const key of keys) {
+    const verse = quran.byRef.get(key);
+    if (!verse || profile.verses[key]?.memorized) continue;
+    const study = activity(profile, key, 'memorize', day, logged);
+    study.memorized = day;
+    study.due = day;
+    award(profile, `memorized.${key}`, 10);
+    chapters.add(verse.surah);
+  }
+  if (!chapters.size) return;
+
+  for (const id of chapters) {
+    if (quran.surahs[id - 1].verses.every(item => profile.verses[item.ref]?.memorized)) award(profile, `surah.${id}`, 50);
+  }
+  const date = new Date(`${day}T12:00:00`);
+  const weekStart = shiftDay(day, -((date.getDay() + 6) % 7));
+  const weekEnd = shiftDay(weekStart, 6);
+  const counts = new Map<string, number>();
+  for (const item of Object.values(profile.verses)) {
+    const learned = item.memorized;
+    if (learned && learned >= weekStart && learned <= weekEnd) counts.set(learned, (counts.get(learned) ?? 0) + 1);
+  }
+  const goal = profile.settings.goal;
+  if ((counts.get(day) ?? 0) >= goal) award(profile, `goal.${day}`, 30);
+  if (counts.size === 7 && [...counts.values()].every(count => count >= goal)) award(profile, `weekly.${weekStart}`, 100);
+}
+
 export function markStudy(profile: Profile, quran: Quran, key: Ref, kind: Event['kind'], day = dayKey()) {
+  if (kind === 'memorize') {
+    recordMemorization(profile, quran, [key], day);
+    return;
+  }
   const verse = quran.byRef.get(key);
   if (!verse) return;
   const study = activity(profile, key, kind, day);
@@ -84,22 +119,6 @@ export function markStudy(profile: Profile, quran: Quran, key: Ref, kind: Event[
     profile.reading[verse.surah] = verse.number;
   } else if (kind === 'listen') {
     study.listened = day;
-  } else if (kind === 'memorize') {
-    study.memorized ??= day;
-    study.due = day;
-    award(profile, `memorized.${key}`, 10);
-    if (quran.surahs[verse.surah - 1].verses.every(item => profile.verses[item.ref]?.memorized)) award(profile, `surah.${verse.surah}`, 50);
-    const memorizedToday = Object.values(profile.verses).filter(item => item.memorized === day).length;
-    if (memorizedToday >= profile.settings.goal) award(profile, `goal.${day}`, 30);
-    const date = new Date(`${day}T12:00:00`);
-    const weekStart = shiftDay(day, -((date.getDay() + 6) % 7));
-    const weekEnd = shiftDay(weekStart, 6);
-    const counts = new Map<string, number>();
-    for (const item of Object.values(profile.verses)) {
-      const learned = item.memorized;
-      if (learned && learned >= weekStart && learned <= weekEnd) counts.set(learned, (counts.get(learned) ?? 0) + 1);
-    }
-    if (counts.size === 7 && [...counts.values()].every(count => count >= profile.settings.goal)) award(profile, `weekly.${weekStart}`, 100);
   } else {
     updateReview(profile, key, true, day);
     award(profile, `review.${day}`, 20);

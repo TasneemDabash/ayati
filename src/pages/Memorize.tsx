@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Headphones, Layers3, ListOrdered, Repeat, Sparkles, Volume2 } from 'lucide-react';
+import { BookmarkCheck, BookOpen, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Headphones, Layers3, ListOrdered, Repeat, Sparkles, Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AudioBar, useAudio } from '../audio';
@@ -72,7 +72,9 @@ function Study({ surah, starting, revealReview }: { surah: Surah; starting?: num
   };
   const rows = plan.mode === 'progressive' && reviewing ? surah.verses.slice(0, plan.current) : [verse];
   return <>
-    <Title title="الحفظ" desc="اختر طريقة الحفظ التي تناسبك. تقدّم الحفظ هنا يعتمد على تسجيلك الشخصي." />
+    <Title title="الحفظ" desc="اختر طريقة الحفظ التي تناسبك. تقدّم الحفظ هنا يعتمد على تسجيلك الشخصي.">
+      <Link className="button primary" to={`/memorize/record?surah=${surah.id}`}><BookmarkCheck size={18} aria-hidden="true" /> تسجيل الحفظ</Link>
+    </Title>
     <div className="study-top panel"><label>السورة<select value={surah.id} onChange={event => navigate(`/memorize/${event.target.value}`)}>{quran.surahs.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <div><div className="spread"><strong>حفظ سورة {surah.name}</strong><span>{num(learned)} / {num(surah.count)}</span></div><Meter value={percent(learned, surah.count)} label="تقدّم الحفظ" /></div>
       <Link className="button secondary" to={`/read/${surah.id}`}><BookOpen size={17} /> قراءة السورة</Link>
