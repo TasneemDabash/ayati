@@ -2,6 +2,8 @@
 
 AYATI is a free, Arabic-first Quran study application. It provides the complete Hafs Quran, verse-by-verse streaming recitation, five memorization modes, eight educational games, spaced review, local progress, and printable certificates. The production site is a static React application with hash-based routing. Accounts, analytics, paid services, and a backend are unnecessary.
 
+[Open the live application](https://tasneemdabash.github.io/ayati/) · [Verified GitHub Pages build](https://github.com/TasneemDabash/ayati/actions/runs/49497344253)
+
 ## Run locally
 
 Use Node.js 24 LTS and npm. The production build copies the verified text and fonts and generates a versioned service worker. Use a local HTTP server so the browser can load the data and run the PWA.
